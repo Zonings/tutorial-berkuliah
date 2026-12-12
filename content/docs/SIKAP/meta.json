@@ -1,4 +1,7 @@
 {
   "title": "SIKAP",
-  "pages": ["..."]
+  "pages": [
+    "index",
+    "pengisian-sk2pm"
+  ]
 }
