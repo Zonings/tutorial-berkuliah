@@ -3,7 +3,9 @@ import { ImageZoom } from 'fumadocs-ui/components/image-zoom';
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 import type { Metadata } from 'next';
+import type { StaticImageData } from 'next/image';
 import { notFound } from 'next/navigation';
+import type { ComponentProps } from 'react';
 import { getMDXComponents } from '@/components/mdx';
 import { getPageImageUrl, source } from '@/lib/source';
 
@@ -23,10 +25,17 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
         <MDXContent
           components={getMDXComponents({
             a: createRelativeLink(source, page),
-            img: (props) => {
-              // React types allow Blob `src`, Next Image only accepts strings/static imports.
-              const src = typeof props.src === 'string' ? props.src : undefined;
-              return <ImageZoom {...props} src={src} />;
+            img: (imgProps: ComponentProps<'img'>) => {
+              if (!imgProps.src) return null;
+
+              // MDX compiles image markdown into a static import object ({ src, width, height, blurDataURL }) or string.
+              const src = imgProps.src as string | StaticImageData;
+              return (
+                <ImageZoom
+                  {...imgProps}
+                  src={src as ComponentProps<typeof ImageZoom>['src']}
+                />
+              );
             },
             pre: (props) => (
               <CodeBlock {...props}>
